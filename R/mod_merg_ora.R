@@ -11,7 +11,42 @@
 mod_merg_ora_ui <- function(id) {
   ns <- NS(id)
 
-  ora_tabpanel_factory <- function(ns, title, prefix) {
+  ora_tabpanel_factory <- function(ns, title, prefix, dataset) {
+
+    # Determine whether we are analysing proteins or phosphosites
+    feature <- if (dataset == "Global") {
+      "proteins"
+    } else {
+      "phosphosites"
+    }
+
+    # Reusable plot section
+    plot_section <- function(plot_type, direction, description) {
+
+      direction_label <- if (direction == "up") {
+        "Upregulated"
+      } else {
+        "Downregulated"
+      }
+
+      column(
+        6,
+
+        h3(paste(plot_type, "-", direction_label)),
+
+        p(
+          style = "font-size: 12px; color: #666; margin-top: -8px;",
+          description
+        ),
+
+        plotOutput(
+          ns(paste0(prefix, "_", plot_type, "_", direction)),
+          height = "450px",
+          width = "100%"
+        )
+      )
+    }
+
     tabPanel(
 
       title = title,
@@ -19,23 +54,86 @@ mod_merg_ora_ui <- function(id) {
       fluidRow(
         column(12, h3(paste(title, "- UP"))),
         column(12, DT::dataTableOutput(ns(paste0(prefix, "_table_up")))),
+
         column(12, h3(paste(title, "- DOWN"))),
         column(12, DT::dataTableOutput(ns(paste0(prefix, "_table_down"))))
       ),
+
       br(),
+
+      # BARPLOTS
       fluidRow(
-        column(6, plotOutput(ns(paste0(prefix, "_barplot_up")), height = "450px")),
-        column(6, plotOutput(ns(paste0(prefix, "_barplot_down")), height = "450px"))
+        plot_section(
+          "barplot", "up",
+          paste(
+            "Enriched terms associated with upregulated",
+            feature,
+            "in the", dataset, "dataset.",
+            "Bar length represents the number of input features associated with each enriched term."
+
+        )
       ),
-      br(),
-      fluidRow(
-        column(6, plotOutput(ns(paste0(prefix, "_cnetplot_up")), height = "450px")),
-        column(6, plotOutput(ns(paste0(prefix, "_cnetplot_down")), height = "450px"))
+
+      plot_section(
+        "barplot", "down",
+        paste(
+          "Enriched terms associated with downregulated",
+          feature,
+          "in the", dataset, "dataset.",
+          "Bar length represents the number of input features associated with each enriched term."
+
+          )
+        )
       ),
+
       br(),
+
+      # CNETPLOTS
       fluidRow(
-        column(6, plotOutput(ns(paste0(prefix, "_emapplot_up")), height = "450px", width = "100%")),
-        column(6, plotOutput(ns(paste0(prefix, "_emapplot_down")), height = "450px", width = "100%"))
+        plot_section(
+          "cnetplot", "up",
+          paste(
+            "Relationships between enriched terms and upregulated",
+            feature, "in the", dataset, "dataset.",
+            "Nodes represent enriched terms and associated input features;",
+            "edges indicate feature membership in a term."
+          )
+        ),
+
+        plot_section(
+          "cnetplot", "down",
+          paste(
+            "Relationships between enriched terms and downregulated",
+            feature, "in the", dataset, "dataset.",
+            "Nodes represent enriched terms and associated input features;",
+            "edges indicate feature membership in a term."
+          )
+        )
+      ),
+
+      br(),
+
+      # EMAPPLOTS
+      fluidRow(
+        plot_section(
+          "emapplot", "up",
+          paste(
+            "Similarity network of enriched terms identified from upregulated",
+            feature, "in the", dataset, "dataset.",
+            "Nodes represent enriched terms; edges connect terms with similar", feature, "memberships."
+
+        )
+      ),
+
+      plot_section(
+        "emapplot", "down",
+        paste(
+          "Similarity network of enriched terms identified from downregulated",
+          feature, "in the", dataset, "dataset.",
+          "Nodes represent enriched terms; edges connect terms with similar", feature, "memberships."
+
+          )
+        )
       )
     )
   }
@@ -44,14 +142,14 @@ mod_merg_ora_ui <- function(id) {
     id = ns("ora_tabs"),
 
     # GLOBAL
-    ora_tabpanel_factory(ns, "GO_ORA_Global", "glob_GO"),
-    ora_tabpanel_factory(ns, "Reactome_ORA_Global", "glob_Reactome"),
-    ora_tabpanel_factory(ns, "KEGG_ORA_Global", "glob_KEGG"),
+    ora_tabpanel_factory(ns, "GO_ORA_Global", "glob_GO", "Global"),
+    ora_tabpanel_factory(ns, "Reactome_ORA_Global", "glob_Reactome", "Global"),
+    ora_tabpanel_factory(ns, "KEGG_ORA_Global", "glob_KEGG", "Global"),
 
     # PHOSPHO
-    ora_tabpanel_factory(ns, "GO_ORA_Phospho", "phos_GO"),
-    ora_tabpanel_factory(ns, "Reactome_ORA_Phospho", "phos_Reactome"),
-    ora_tabpanel_factory(ns, "KEGG_ORA_Phospho", "phos_KEGG")
+    ora_tabpanel_factory(ns, "GO_ORA_Phospho", "phos_GO", "Phospho"),
+    ora_tabpanel_factory(ns, "Reactome_ORA_Phospho", "phos_Reactome", "Phospho"),
+    ora_tabpanel_factory(ns, "KEGG_ORA_Phospho", "phos_KEGG", "Phospho")
   )
 
 
