@@ -4,7 +4,7 @@
 # PhosView
 
 <!-- badges: start -->
-[![R package](https://img.shields.io/badge/R%20package-1.0.0-blue)](https://github.com/OMICShub-Imagine/PhosView)
+[![R package](https://img.shields.io/badge/R%20package-1.0.1-blue)](https://github.com/OMICShub-Imagine/PhosView)
 [![License: GPL v3](https://img.shields.io/badge/License-GPLv3-green.svg)](https://www.gnu.org/licenses/gpl-3.0)
 <!-- badges: end -->
 
@@ -22,7 +22,7 @@ and Pathview maps.
 ## Disclaimer
 
 PhosView has been developed and tested internally on small datasets
-at the Proteomic Platform of the SFR Necker. As it is still in version 1.0.0, updates will
+at the Proteomic Platform of the SFR Necker. As it is still in version 1.0.1, updates will
 be published as issues are identified and resolved.
 
 Bug reports, feature requests, and feedback are welcome:
@@ -32,7 +32,7 @@ Bug reports, feature requests, and feedback are welcome:
 
 ## Quick Start
 
-You can install the version 1.0.0 of `{PhosView}` like so:
+You can install the version 1.0.1 of `{PhosView}` like so:
 
 ### Installation
 
@@ -43,11 +43,9 @@ PhosView requires **R >= 4.1.0** (https://cran.r-project.org/bin/windows/base/) 
 #### 2. Install
 
 ```r
-if (!requireNamespace("pak", quietly = TRUE)) {
-  install.packages("pak")
-}
+if (!require("remotes")) install.packages("remotes")
 
-pak::pkg_install("OMICShub-Imagine/PhosView")
+remotes::install_github("OMICShub-Imagine/PhosView")
 ```
 
 ### Run
