@@ -11,6 +11,22 @@ mod_merg_signalome_ui <- function(id) {
   ns <- NS(id)
 
   tagList(
+
+    p(
+      style = "font-size: 13px; color: #666;",
+      paste(
+        "Kinase-substrate analysis uses PhosR to predict kinase-substrate",
+        "relationships by combining kinase recognition motif matching",
+        "and phosphoproteomic profile similarity (Kim et al., 2021a).",
+        "Heatmaps display significantly regulated phosphosites (rows)",
+        "against candidate kinases (columns), with scores closer to 1",
+        "indicating stronger predicted kinase-substrate relationships."
+      )
+    ),
+
+    br(),
+
+
     fluidRow(
       h4("Kinase substrates heatmap from Up-regulated phosphosites"),
       column(
