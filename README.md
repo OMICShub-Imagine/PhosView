@@ -43,9 +43,11 @@ PhosView requires **R >= 4.1.0** (https://cran.r-project.org/bin/windows/base/) 
 #### 2. Install
 
 ```r
-if (!require("remotes")) install.packages("remotes")
+if (!requireNamespace("pak", quietly = TRUE)) {
+  install.packages("pak")
+}
 
-remotes::install_github("OMICShub-Imagine/PhosView")
+pak::pkg_install("OMICShub-Imagine/PhosView")
 ```
 
 ### Run
