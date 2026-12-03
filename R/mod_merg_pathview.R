@@ -12,6 +12,22 @@
 mod_merg_pathview_ui <- function(id) {
   ns <- NS(id)
   tagList(
+    p(
+      style = "font-size: 13px; color: #666;",
+      paste(
+        "KEGG pathway visualization with Pathview integrates genes associated",
+        "with significantly up- or down-regulated phosphosites, together with",
+        "their predicted upstream kinases identified through the",
+        "Kinase-Substrate analysis.",
+        "For each significantly enriched KEGG pathway, Pathview displays",
+        "the corresponding gene-level fold changes to highlight their",
+        "regulation within the pathway.",
+        "Since kinases are identified through the Kinase-Substrate analysis",
+        "rather than directly quantified in the differential analysis,",
+        "they are assigned a fold change of 0 and displayed in grey."
+      )
+    ),
+
     fluidRow(
       h4("KEGG ORA on Dysregulated Kinase/Substrates"),
       column(12, DT::dataTableOutput(ns("Kinase_Substrate_KEGG_Table"))),
