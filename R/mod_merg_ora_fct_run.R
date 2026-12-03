@@ -126,9 +126,95 @@ run_all_ORA <- function(
       unique(x)
     }
 
+    # ----- ENTREZ → SYMBOL mapping -----
+    make_entrez_to_symbol <- function(gene_mapping) {
+
+      # Handle NULL or empty mappings
+      if (is.null(gene_mapping) || length(gene_mapping) == 0) {
+        return(setNames(character(0), character(0)))
+      }
+
+      # Remove missing values and missing gene symbols
+      valid <- !is.na(gene_mapping) &
+        !is.na(names(gene_mapping)) &
+        nzchar(names(gene_mapping))
+
+      gene_mapping <- gene_mapping[valid]
+
+      if (length(gene_mapping) == 0) {
+        return(setNames(character(0), character(0)))
+      }
+
+      # Keep one SYMBOL per ENTREZ ID
+      gene_mapping <- gene_mapping[
+        !duplicated(as.character(gene_mapping))
+      ]
+
+      # ENTREZ ID to SYMBOL
+      stats::setNames(
+        names(gene_mapping),
+        as.character(gene_mapping)
+      )
+    }
+
+    map_entrez_to_gene <- function(entrez_str, gene_map) {
+
+      ids <- unlist(strsplit(as.character(entrez_str), "/", fixed = TRUE))
+
+      symbols <- unname(gene_map[ids])
+
+      symbols <- symbols[!is.na(symbols) & nzchar(symbols)]
+
+      paste(unique(symbols), collapse = "/")
+    }
+
     # ----- SYMBOL → ENTREZ -----
-    up_entrez   <- clean_ids(safe_map(up_clean))
-    down_entrez <- clean_ids(safe_map(down_clean))
+    up_mapping   <- safe_map(up_clean)
+    down_mapping <- safe_map(down_clean)
+
+    up_entrez   <- clean_ids(up_mapping)
+    down_entrez <- clean_ids(down_mapping)
+
+    # Reverse mapping for KEGG gene symbol annotation
+    up_gene_map   <- make_entrez_to_symbol(up_mapping)
+    down_gene_map <- make_entrez_to_symbol(down_mapping)
+
+    # ----- KEGG enrichment -----
+    KEGG_up <- safe_enrich(
+      clusterProfiler::enrichKEGG,
+      entrezid_vec = up_entrez,
+      organism = taxo_kegg,
+      pvalueCutoff = 0.05
+    )
+
+    KEGG_down <- safe_enrich(
+      clusterProfiler::enrichKEGG,
+      entrezid_vec = down_entrez,
+      organism = taxo_kegg,
+      pvalueCutoff = 0.05
+    )
+
+    # Add gene symbols without modifying original ENTREZ IDs
+    if (!is.null(KEGG_up) && nrow(KEGG_up@result) > 0) {
+
+      KEGG_up@result$geneName <- vapply(
+        KEGG_up@result$geneID,
+        map_entrez_to_gene,
+        gene_map = up_gene_map,
+        FUN.VALUE = character(1)
+      )
+    }
+
+    if (!is.null(KEGG_down) && nrow(KEGG_down@result) > 0) {
+
+      KEGG_down@result$geneName <- vapply(
+        KEGG_down@result$geneID,
+        map_entrez_to_gene,
+        gene_map = down_gene_map,
+        FUN.VALUE = character(1)
+      )
+    }
+
 
     # ----- Enrichments -----
     list(
@@ -168,15 +254,8 @@ run_all_ORA <- function(
                                qvalueCutoff = 0.05,
                                readable = TRUE),
 
-      KEGG_up = safe_enrich(clusterProfiler::enrichKEGG,
-                            entrezid_vec = up_entrez,
-                            organism = taxo_kegg,
-                            pvalueCutoff = 0.05),
-
-      KEGG_down = safe_enrich(clusterProfiler::enrichKEGG,
-                              entrezid_vec = down_entrez,
-                              organism = taxo_kegg,
-                              pvalueCutoff = 0.05)
+      KEGG_up = KEGG_up,
+      KEGG_down = KEGG_down
     )
   }
 

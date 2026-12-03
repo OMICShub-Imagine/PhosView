@@ -212,8 +212,10 @@ mod_merg_ora_server <- function(id, ora_results, comparison){
       })
     }
 
-    render_cnetplot <- function(expr) {
+    render_cnetplot <- function(expr, use_gene_name = FALSE) {
+
       renderPlot({
+
         req(expr())
 
         x <- expr()
@@ -224,11 +226,22 @@ mod_merg_ora_server <- function(id, ora_results, comparison){
 
           plot.new()
           text(0.5, 0.5, "No enrichment result")
-
           return()
         }
 
-        # safer threshold: need at least 2 terms
+        # Use gene symbols for KEGG cnetplot only
+        if (use_gene_name && "geneName" %in% colnames(x@result)) {
+
+          x@result <- x@result[
+            !is.na(x@result$geneName) &
+              nzchar(x@result$geneName),
+            ,
+            drop = FALSE
+          ]
+
+          x@result$geneID <- x@result$geneName
+        }
+
         if (nrow(x@result) < 2) {
           plot.new()
           text(0.5, 0.5, "Not enough enriched terms for network")
@@ -236,8 +249,11 @@ mod_merg_ora_server <- function(id, ora_results, comparison){
         }
 
         tryCatch({
+
           enrichplot::cnetplot(x, showCategory = 10)
+
         }, error = function(e) {
+
           plot.new()
           text(0.5, 0.5, "cnetplot failed (no network structure)")
         })
@@ -363,8 +379,8 @@ mod_merg_ora_server <- function(id, ora_results, comparison){
       output[[paste0(label, "_Reactome_cnetplot_up")]]   <- render_cnetplot(get("React_up"))
       output[[paste0(label, "_Reactome_cnetplot_down")]] <- render_cnetplot(get("React_down"))
 
-      output[[paste0(label, "_KEGG_cnetplot_up")]]   <- render_cnetplot(get("KEGG_up"))
-      output[[paste0(label, "_KEGG_cnetplot_down")]] <- render_cnetplot(get("KEGG_down"))
+      output[[paste0(label, "_KEGG_cnetplot_up")]] <- render_cnetplot(get("KEGG_up"), use_gene_name = TRUE)
+      output[[paste0(label, "_KEGG_cnetplot_down")]] <- render_cnetplot(get("KEGG_down"), use_gene_name = TRUE)
 
       ######## EMAPPLOT ########
 
