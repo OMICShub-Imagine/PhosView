@@ -1,8 +1,8 @@
 Package: PhosView
 Type: Package
 Title: PhosView: An Integrated and Interactive Tool for Quantitative Proteomics and Phosphoproteomics Analysis
-Version: 1.0.0
-Date: 2026-08-12
+Version: 1.0.1
+Date: 2026-12-03
 Authors@R:c( 
     person(
      "Kevin", "Roger", 
