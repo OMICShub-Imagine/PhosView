@@ -70,23 +70,39 @@ mod_phos_first_class_qc_utils_data_prep <- function(quant_data, meta_data) {
   ###### TRANSFORM PHOSPHOSITE MATRIX (ALL RAW INTENSITY < 1 TRANSFORM IN NA TO AVOID NEGATIVE VALUE AFTER LOG2 LATER) ######
   ###########################################################################################################################
 
-  # Identify columns that contain "PTM.Quantity"
   quantity_cols <- grep("PTM\\.Quantity", names(input_tf), value = TRUE)
 
-  # Replace numerocal value <1 with NA in PTM.Quantity columns only
+  # Determine replacement condition based on column type
   if (length(quantity_cols) == sample_number) {
-    for (col in quantity_cols) {
-      input_tf[[col]] <- ifelse(input_tf[[col]] < 1, NA, input_tf[[col]])
-      cat("Column", col, "replaced quant value <1 by NA.\n")
+
+    if (any(grepl("PTM\\.QuantityPerProtein", quantity_cols))) {
+
+      # PTM.QuantityPerProtein: replace values == 0 with NA
+      for (col in quantity_cols) {
+        input_tf[[col]] <- ifelse(input_tf[[col]] == 0, NA, input_tf[[col]])
+        cat("Column", col, "replaced quant value = 0 by NA.\n")
+      }
+
+    } else {
+
+      # PTM.Quantity: replace values < 1 with NA
+      for (col in quantity_cols) {
+        input_tf[[col]] <- ifelse(input_tf[[col]] < 1, NA, input_tf[[col]])
+        cat("Column", col, "replaced quant value < 1 by NA.\n")
+      }
     }
+
   } else {
-    cat("No PTM.Quantity columns found to replace quant value <1 by NA.\n")
+    cat("No PTM.Quantity columns found to replace quant values by NA.\n")
   }
 
   # Display structure after transformation
   cat("\n--- Structure AFTER Transformation ---\n")
   str(input_tf)
-  summary(input_tf[quantity_cols])
+
+  if (length(quantity_cols) > 0) {
+    summary(input_tf[quantity_cols])
+  }
 
   #################################################################
   ###### REMOVE PEPTIDE WITH OTHER MODIFICATION THAN PHOSPHO ######
@@ -135,7 +151,7 @@ mod_phos_first_class_qc_utils_data_prep <- function(quant_data, meta_data) {
 
     # Step 5: Merge with sample metadata
     site_prob_data_long$Sample_ID <- sub("\\.PTM\\.SiteProbability", "", site_prob_data_long$Sample_ID)
-    metadata$Sample_ID <- sub("\\.PTM\\.Quantity", "", metadata$Sample_ID)
+    metadata$Sample_ID <- sub("\\.PTM\\.QuantityPerProtein|\\.PTM\\.Quantity", "", metadata$Sample_ID)
     merged_data <- left_join(site_prob_data_long, metadata, by = "Sample_ID")
 
     # Step 6: Calculate stats per group
