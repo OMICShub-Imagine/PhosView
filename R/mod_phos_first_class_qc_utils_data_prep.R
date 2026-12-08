@@ -179,7 +179,7 @@ mod_phos_first_class_qc_utils_data_prep <- function(quant_data, meta_data) {
     data <- left_join(result, rep_per_grp, by = "group")
 
     # Compute the minimum required count based on the threshold
-    min_count <- round(data$rep_per_grps * (replicate_threshold / 100))
+    min_count <- floor(data$rep_per_grps * (replicate_threshold / 100))
 
     # add min_count in data
     data <- cbind(result, min_count)
